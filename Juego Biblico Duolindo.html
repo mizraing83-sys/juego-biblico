@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+```
+<title>Camino de Fe - Juego Bíblico</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f7fb;
+        color: #172033;
+        padding-bottom: 90px;
+    }
+
+    /* =========================
+       ENCABEZADO
+    ========================= */
+
+    .header {
+        height: 65px;
+        background: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 6%;
+        box-shadow: 0 2px 10px rgba(0,0,0,.08);
+        position: sticky;
+        top: 0;
+        z-index: 50;
+    }
+
+    .logo {
+        font-size: 21px;
+        font-weight: bold;
+        color: #1d4ed8;
+    }
+
+    .stats {
+        display: flex;
+        gap: 20px;
+        font-size: 16px;
+    }
+
+    /* =========================
+       PANTALLAS
+    ========================= */
+
+    .screen {
+        display: none;
+        max-width: 1000px;
+        margin: auto;
+        padding: 35px 20px;
+    }
+
+    .screen.active {
+        display: block;
+    }
+
+    /* =========================
+       INICIO
+    ========================= */
+
+    .hero {
+        background: linear-gradient(135deg, #1d4ed8, #2563eb);
+        color: white;
+        border-radius: 25px;
+        padding: 60px 25px;
+        text-align: center;
+    }
+
+    .cross {
+        font-size: 60px;
+        margin-bottom: 15px;
+    }
+
+    .hero h1 {
+        font-size: 42px;
+        margin-bottom: 15px;
+    }
+
+    .hero p {
+        max-width: 600px;
+        margin: auto;
+        font-size: 18px;
+        line-height: 1.6;
+    }
+
+    button {
+        border: none;
+        border-radius: 12px;
+        padding: 13px 22px;
+        background: #1d4ed8;
+        color: white;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    button:hover {
+        transform: translateY(-2px);
+    }
+
+    .hero button {
+        margin-top: 30px;
+        background: white;
+        color: #1d4ed8;
+    }
+
+    .verse-home {
+        background: white;
+        padding: 25px;
+        margin-top: 25px;
+        border-radius: 18px;
+        text-align: center;
+        box-shadow: 0 3px 12px rgba(0,0,0,.06);
+    }
+
+    .verse-home p {
+        margin-top: 12px;
+        line-height: 1.6;
+    }
+
+    /* =========================
+       NIVELES
+    ========================= */
+
+    .subtitle {
+        margin: 10px 0 30px;
+        color: #64748b;
+        line-height: 1.6;
+    }
+
+    .level-container {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .level {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        background: white;
+        padding: 20px;
+        border-radius: 18px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.07);
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .level:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 7px 20px rgba(0,0,0,.10);
+    }
+
+    .level span {
+        width: 50px;
+        height: 50px;
+        min-width: 50px;
+        border-radius: 50%;
+        background: #1d4ed8;
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-weight: bold;
+        font-size: 20px;
+    }
+
+    .level.locked {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+
+    .level.locked:hover {
+        transform: none;
+    }
+
+    /* =========================
+       JUEGO
+    ========================= */
+
+    .game-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .progress {
+        height: 10px;
+        background: #dbe3ef;
+        border-radius: 10px;
+        margin: 20px 0;
+        overflow: hidden;
+    }
+
+    #progressBar {
+        height: 100%;
+        width: 0;
+        background: #22c55e;
+        transition: .4s;
+    }
+
+    .question-card {
+        background: white;
+        padding: 35px;
+        border-radius: 22px;
+        box-shadow: 0 5px 20px rgba(0,0,0,.08);
+    }
+
+    .question-icon {
+        font-size: 40px;
+        margin-bottom: 15px;
+    }
+
+    #question {
+        line-height: 1.4;
+    }
+
+    #answers {
+        display: grid;
+        gap: 12px;
+        margin-top: 25px;
+    }
+
+    .answer {
+        background: #f1f5f9;
+        color: #172033;
+        text-align: left;
+    }
+
+    .answer:hover:not(:disabled) {
+        background: #dbeafe;
+    }
+
+    .answer.correct {
+        background: #bbf7d0;
+    }
+
+    .answer.wrong {
+        background: #fecaca;
+    }
+
+    .answer:disabled {
+        cursor: default;
+    }
+
+    #feedback {
+        margin: 20px 0;
+        font-weight: bold;
+        line-height: 1.5;
+    }
+
+    .next-button {
+        margin-top: 10px;
+    }
+
+    /* =========================
+       TARJETAS
+    ========================= */
+
+    .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 20px;
+    }
+
+    .card {
+        background: white;
+        padding: 25px;
+        border-radius: 20px;
+        box-shadow: 0 4px 15px rgba(0,0,0,.07);
+    }
+
+    .card h3 {
+        margin-bottom: 15px;
+    }
+
+    .card p,
+    .card li {
+        line-height: 1.6;
+    }
+
+    .card strong {
+        display: block;
+        margin-top: 15px;
+        color: #1d4ed8;
+    }
+
+    .card ul {
+        padding-left: 20px;
+    }
+
+    .card button {
+        margin-top: 15px;
+    }
+
+    /* =========================
+       ESPERANZA
+    ========================= */
+
+    .hope-card {
+        background: white;
+        padding: 40px;
+        border-radius: 25px;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(0,0,0,.07);
+    }
+
+    .hope-card p {
+        margin: 20px 0;
+        line-height: 1.7;
+    }
+
+    .big-verse {
+        background: #eff6ff;
+        padding: 25px;
+        border-radius: 18px;
+        font-size: 21px;
+        font-weight: bold;
+        color: #1d4ed8;
+        margin-top: 25px;
+        line-height: 1.5;
+    }
+
+    /* =========================
+       MENÚ INFERIOR
+    ========================= */
+
+    .bottom-menu {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 75px;
+        background: white;
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        box-shadow: 0 -3px 15px rgba(0,0,0,.1);
+        z-index: 100;
+    }
+
+    .bottom-menu button {
+        background: transparent;
+        color: #475569;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        font-size: 14px;
+        min-width: 70px;
+    }
+
+    .bottom-menu button:hover {
+        color: #1d4ed8;
+        transform: none;
+    }
+
+    .bottom-menu button span {
+        font-size: 11px;
+    }
+
+    /* =========================
+       MENSAJE DE COMPLETADO
+    ========================= */
+
+    .completion {
+        text-align: center;
+        background: #eff6ff;
+        padding: 20px;
+        border-radius: 15px;
+        margin-top: 20px;
+    }
+
+    /* =========================
+       RESPONSIVE
+    ========================= */
+
+    @media(max-width:600px) {
+
+        .header {
+            padding: 0 4%;
+        }
+
+        .logo {
+            font-size: 17px;
+        }
+
+        .stats {
+            gap: 10px;
+            font-size: 14px;
+        }
+
+        .hero {
+            padding: 45px 20px;
+        }
+
+        .hero h1 {
+            font-size: 32px;
+        }
+
+        .hero p {
+            font-size: 16px;
+        }
+
+        .bottom-menu {
+            gap: 3px;
+        }
+
+        .bottom-menu button {
+            padding: 8px 5px;
+            font-size: 12px;
+            min-width: 55px;
+        }
+
+        .bottom-menu button span {
+            font-size: 10px;
+        }
+
+        .question-card {
+            padding: 22px;
+        }
+
+        .game-header {
+            align-items: center;
+        }
+
+        .game-header button {
+            padding: 10px 15px;
+            font-size: 14px;
+        }
+
+        .hope-card {
+            padding: 25px;
+        }
+    }
+</style>
+```
+
+</head>
+
+<body>
+
+<!-- =========================
+     ENCABEZADO
+========================= -->
+
+<header class="header">
+
+```
+<div class="logo">
+    ✝️ Camino de Fe
+</div>
+
+<div class="stats">
+    <span>⭐ <b id="points">0</b></span>
+    <span>🔥 <b id="streak">0</b></span>
+</div>
+```
+
+</header>
+
+<main>
+
+<!-- =========================
+     INICIO
+========================= -->
+
+<section id="home" class="screen active">
+
+```
+<div class="hero">
+
+    <div class="cross">✝</div>
+
+    <h1>Camino de Fe</h1>
+
+    <p>
+        Aprende la Palabra de Dios,
+        fortalece tu fe y comparte el Evangelio.
+    </p>
+
+    <button onclick="showScreen('levels')">
+        ▶ Comenzar
+    </button>
+
+</div>
+
+<div class="verse-home">
+
+    <h2>📖 Versículo del día</h2>
+
+    <p id="dailyVerse"></p>
+
+</div>
+```
+
+</section>
+
+<!-- =========================
+     NIVELES
+========================= -->
+
+<section id="levels" class="screen">
+
+```
+<h1>📚 Tu camino bíblico</h1>
+
+<p class="subtitle">
+    Avanza nivel por nivel y descubre las enseñanzas de la Biblia.
+</p>
+
+<div class="level-container">
+
+    <div class="level unlocked" onclick="startLevel(1)">
+
+        <span>1</span>
+
+        <div>
+            <h3>🌱 Comenzando la fe</h3>
+            <p>Conociendo a Dios</p>
+        </div>
+
+    </div>
+
+
+    <div class="level unlocked" onclick="startLevel(2)">
+
+        <span>2</span>
+
+        <div>
+            <h3>📖 Antiguo Testamento</h3>
+            <p>Historias y enseñanzas</p>
+        </div>
+
+    </div>
+
+
+    <div class="level unlocked" onclick="startLevel(3)">
+
+        <span>3</span>
+
+        <div>
+            <h3>✝️ Nuevo Testamento</h3>
+            <p>Jesús y el Evangelio</p>
+        </div>
+
+    </div>
+
+
+    <div class="level locked">
+
+        <span>4</span>
+
+        <div>
+            <h3>❤️ Vivir la fe</h3>
+            <p>Próximamente</p>
+        </div>
+
+        🔒
+
+    </div>
+
+</div>
+```
+
+</section>
+
+<!-- =========================
+     JUEGO
+========================= -->
+
+<section id="game" class="screen">
+
+```
+<div class="game-header">
+
+    <button onclick="showScreen('levels')">
+        ← Salir
+    </button>
+
+    <span id="questionNumber"></span>
+
+</div>
+
+
+<div class="progress">
+
+    <div id="progressBar"></div>
+
+</div>
+
+
+<div class="question-card">
+
+    <div class="question-icon">
+        📖
+    </div>
+
+    <h2 id="question"></h2>
+
+    <div id="answers"></div>
+
+</div>
+
+
+<div id="feedback"></div>
+
+
+<button
+    id="nextButton"
+    class="next-button"
+    onclick="nextQuestion()"
+    style="display:none;">
+
+    Continuar →
+
+</button>
+```
+
+</section>
+
+<!-- =========================
+     VERSÍCULOS
+========================= -->
+
+<section id="verses" class="screen">
+
+```
+<h1>📖 Versículos para predicar</h1>
+
+<p class="subtitle">
+    Palabras de esperanza para compartir con otras personas.
+</p>
+
+
+<div class="cards">
+
+    <article class="card">
+
+        <h3>❤️ Esperanza</h3>
+
+        <p>
+            "Porque yo sé los pensamientos que tengo acerca
+            de vosotros, pensamientos de paz, y no de mal,
+            para daros el fin que esperáis."
+        </p>
+
+        <strong>Jeremías 29:11</strong>
+
+    </article>
+
+
+    <article class="card">
+
+        <h3>💪 Fortaleza</h3>
+
+        <p>
+            "Todo lo puedo en Cristo que me fortalece."
+        </p>
+
+        <strong>Filipenses 4:13</strong>
+
+    </article>
+
+
+    <article class="card">
+
+        <h3>🌅 No tengas miedo</h3>
+
+        <p>
+            "No temas, porque yo estoy contigo;
+            no desmayes, porque yo soy tu Dios."
+        </p>
+
+        <strong>Isaías 41:10</strong>
+
+    </article>
+
+
+    <article class="card">
+
+        <h3>🙏 Confianza</h3>
+
+        <p>
+            "Fíate de Jehová de todo tu corazón,
+            y no te apoyes en tu propia prudencia."
+        </p>
+
+        <strong>Proverbios 3:5</strong>
+
+    </article>
+
+</div>
+```
+
+</section>
+
+<!-- =========================
+     ESPERANZA
+========================= -->
+
+<section id="hope" class="screen">
+
+```
+<h1>💙 Palabras para seguir adelante</h1>
+
+<div class="hope-card">
+
+    <h2>No abandones el camino</h2>
+
+    <p>
+        Puede haber días difíciles, pero recuerda:
+        Dios no te ha abandonado.
+    </p>
+
+    <p>
+        Sigue orando.
+        Sigue creyendo.
+        Sigue caminando.
+    </p>
+
+    <p>
+        La Biblia nos enseña que nuestra esperanza
+        está puesta en Dios.
+    </p>
+
+    <div class="big-verse">
+
+        "Jehová es mi pastor; nada me faltará."
+
+        <br>
+
+        <small>Salmos 23:1</small>
+
+    </div>
+
+</div>
+```
+
+</section>
+
+<!-- =========================
+     ESCUELA DOMINICAL
+========================= -->
+
+<section id="school" class="screen">
+
+```
+<h1>⛪ Escuela Dominical</h1>
+
+<p class="subtitle">
+    Recursos para enseñar la Palabra de Dios.
+</p>
+
+<div class="cards">
+
+    <article class="card">
+
+        <h3>👦 Niños</h3>
+
+        <ul>
+            <li>Historias bíblicas</li>
+            <li>Memorización de versículos</li>
+            <li>Preguntas bíblicas</li>
+            <li>Juegos educativos</li>
+        </ul>
+
+    </article>
+
+
+    <article class="card">
+
+        <h3>👨‍👩‍👧 Familias</h3>
+
+        <ul>
+            <li>Devocionales familiares</li>
+            <li>Oración en familia</li>
+            <li>Lectura bíblica</li>
+            <li>Conversaciones sobre la fe</li>
+        </ul>
+
+    </article>
+
+
+    <article class="card">
+
+        <h3>🎯 Jóvenes</h3>
+
+        <ul>
+            <li>Retos bíblicos</li>
+            <li>Debates</li>
+            <li>Dinámicas de grupo</li>
+            <li>Evangelismo</li>
+        </ul>
+
+    </article>
+
+</div>
+```
+
+</section>
+
+<!-- =========================
+     JÓVENES
+========================= -->
+
+<section id="youth" class="screen">
+
+```
+<h1>🎬 Ministerio Juvenil</h1>
+
+<p class="subtitle">
+    Ideas para reuniones y actividades cristianas.
+</p>
+
+
+<div class="cards">
+
+    <article class="card">
+
+        <h3>🎥 Películas cristianas</h3>
+
+        <p>
+            Usa películas con mensajes de fe,
+            esperanza, perdón y transformación.
+        </p>
+
+        <button onclick="showMovieMessage()">
+            Ver recursos
+        </button>
+
+    </article>
+
+
+    <article class="card">
+
+        <h3>🎮 Noche de juegos bíblicos</h3>
+
+        <p>
+            Organiza competencias por equipos
+            utilizando preguntas de la Biblia.
+        </p>
+
+    </article>
+
+
+    <article class="card">
+
+        <h3>🔥 Reto de evangelismo</h3>
+
+        <p>
+            Cada joven puede aprender un versículo
+            y compartirlo durante la semana.
+        </p>
+
+    </article>
+
+</div>
+```
+
+</section>
+
+</main>
+
+<!-- =========================
+     MENÚ INFERIOR
+========================= -->
+
+<nav class="bottom-menu">
+
+```
+<button onclick="showScreen('home')">
+    🏠
+    <span>Inicio</span>
+</button>
+
+<button onclick="showScreen('levels')">
+    🎮
+    <span>Juego</span>
+</button>
+
+<button onclick="showScreen('verses')">
+    📖
+    <span>Versículos</span>
+</button>
+
+<button onclick="showScreen('school')">
+    ⛪
+    <span>Recursos</span>
+</button>
+
+<button onclick="showScreen('youth')">
+    👥
+    <span>Jóvenes</span>
+</button>
+```
+
+</nav>
+
+<script>
+
+    /* =========================
+       VERSÍCULOS
+    ========================= */
+
+    const verses = [
+
+        "Todo lo puedo en Cristo que me fortalece. — Filipenses 4:13",
+
+        "Jehová es mi pastor; nada me faltará. — Salmos 23:1",
+
+        "No temas, porque yo estoy contigo. — Isaías 41:10",
+
+        "Fíate de Jehová de todo tu corazón. — Proverbios 3:5",
+
+        "El Señor es mi luz y mi salvación; ¿de quién temeré? — Salmos 27:1"
+
+    ];
+
+
+    document.getElementById("dailyVerse").textContent =
+        verses[Math.floor(Math.random() * verses.length)];
+
+
+    /* =========================
+       VARIABLES DEL JUEGO
+    ========================= */
+
+    let points = 0;
+
+    let streak = 0;
+
+    let currentLevel = 1;
+
+    let currentQuestion = 0;
+
+
+    /* =========================
+       PREGUNTAS
+    ========================= */
+
+    const levels = {
+
+        1: [
+
+            {
+                question: "¿Quién creó los cielos y la tierra?",
+
+                answers: [
+                    "Moisés",
+                    "Dios",
+                    "David",
+                    "Pablo"
+                ],
+
+                correct: 1
+            },
+
+
+            {
+                question: "¿Cuál es el primer libro de la Biblia?",
+
+                answers: [
+                    "Éxodo",
+                    "Mateo",
+                    "Génesis",
+                    "Salmos"
+                ],
+
+                correct: 2
+            },
+
+
+            {
+                question: "¿Quién fue el padre de Isaac?",
+
+                answers: [
+                    "Abraham",
+                    "Jacob",
+                    "José",
+                    "Moisés"
+                ],
+
+                correct: 0
+            }
+
+        ],
+
+
+        2: [
+
+            {
+                question: "¿Quién construyó el arca?",
+
+                answers: [
+                    "Noé",
+                    "David",
+                    "Salomón",
+                    "Pedro"
+                ],
+
+                correct: 0
+            },
+
+
+            {
+                question: "¿Quién recibió los Diez Mandamientos?",
+
+                answers: [
+                    "Abraham",
+                    "Moisés",
+                    "Isaías",
+                    "Josué"
+                ],
+
+                correct: 1
+            },
+
+
+            {
+                question: "¿Quién derrotó a Goliat?",
+
+                answers: [
+                    "David",
+                    "Saúl",
+                    "Sansón",
+                    "Samuel"
+                ],
+
+                correct: 0
+            }
+
+        ],
+
+
+        3: [
+
+            {
+                question: "¿Dónde nació Jesús?",
+
+                answers: [
+                    "Jerusalén",
+                    "Nazaret",
+                    "Belén",
+                    "Roma"
+                ],
+
+                correct: 2
+            },
+
+
+            {
+                question: "¿Cuántos discípulos escogió Jesús?",
+
+                answers: [
+                    "7",
+                    "10",
+                    "12",
+                    "15"
+                ],
+
+                correct: 2
+            },
+
+
+            {
+                question: "¿Quién bautizó a Jesús?",
+
+                answers: [
+                    "Pedro",
+                    "Juan el Bautista",
+                    "Pablo",
+                    "Santiago"
+                ],
+
+                correct: 1
+            }
+
+        ]
+
+    };
+
+
+    /* =========================
+       CAMBIAR DE PANTALLA
+    ========================= */
+
+    function showScreen(screenId) {
+
+        document.querySelectorAll(".screen").forEach(screen => {
+
+            screen.classList.remove("active");
+
+        });
+
+
+        const selectedScreen =
+            document.getElementById(screenId);
+
+
+        if (selectedScreen) {
+
+            selectedScreen.classList.add("active");
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+
+        }
+
+    }
+
+
+    /* =========================
+       INICIAR NIVEL
+    ========================= */
+
+    function startLevel(level) {
+
+        currentLevel = level;
+
+        currentQuestion = 0;
+
+        showScreen("game");
+
+        loadQuestion();
+
+    }
+
+
+    /* =========================
+       CARGAR PREGUNTA
+    ========================= */
+
+    function loadQuestion() {
+
+        const questions = levels[currentLevel];
+
+        const question = questions[currentQuestion];
+
+
+        document.getElementById("question").textContent =
+            question.question;
+
+
+        document.getElementById("questionNumber").textContent =
+            `Pregunta ${currentQuestion + 1} de ${questions.length}`;
+
+
+        const progress =
+            (currentQuestion / questions.length) * 100;
+
+
+        document.getElementById("progressBar").style.width =
+            progress + "%";
+
+
+        const answersContainer =
+            document.getElementById("answers");
+
+
+        answersContainer.innerHTML = "";
+
+
+        document.getElementById("feedback").textContent = "";
+
+
+        document.getElementById("nextButton").style.display =
+            "none";
+
+
+        question.answers.forEach((answer, index) => {
+
+            const button =
+                document.createElement("button");
+
+
+            button.className = "answer";
+
+            button.textContent = answer;
+
+
+            button.onclick = function() {
+
+                checkAnswer(index);
+
+            };
+
+
+            answersContainer.appendChild(button);
+
+        });
+
+    }
+
+
+    /* =========================
+       COMPROBAR RESPUESTA
+    ========================= */
+
+    function checkAnswer(selected) {
+
+        const question =
+            levels[currentLevel][currentQuestion];
+
+
+        const buttons =
+            document.querySelectorAll(".answer");
+
+
+        buttons.forEach(button => {
+
+            button.disabled = true;
+
+        });
+
+
+        if (selected === question.correct) {
+
+            buttons[selected].classList.add("correct");
+
+
+            points += 10;
+
+            streak++;
+
+
+            document.getElementById("feedback").textContent =
+                "✅ ¡Correcto! Has aprendido algo nuevo de la Palabra de Dios.";
+
+        }
+
+        else {
+
+            buttons[selected].classList.add("wrong");
+
+            buttons[question.correct].classList.add("correct");
+
+
+            streak = 0;
+
+
+            document.getElementById("feedback").textContent =
+                "📖 No te preocupes. Aprende la respuesta y continúa.";
+
+        }
+
+
+        document.getElementById("points").textContent =
+            points;
+
+
+        document.getElementById("streak").textContent =
+            streak;
+
+
+        document.getElementById("nextButton").style.display =
+            "block";
+
+    }
+
+
+    /* =========================
+       SIGUIENTE PREGUNTA
+    ========================= */
+
+    function nextQuestion() {
+
+        currentQuestion++;
+
+
+        const questions =
+            levels[currentLevel];
+
+
+        if (currentQuestion >= questions.length) {
+
+            points += 20;
+
+
+            document.getElementById("points").textContent =
+                points;
+
+
+            document.getElementById("progressBar").style.width =
+                "100%";
+
+
+            alert(
+                "🎉 ¡Nivel completado!\n\n" +
+                "Has ganado 20 puntos adicionales por completar este nivel.\n\n" +
+                "¡Sigue aprendiendo la Palabra de Dios!"
+            );
+
+
+            showScreen("levels");
+
+
+            return;
+
+        }
+
+
+        loadQuestion();
+
+    }
+
+
+    /* =========================
+       RECURSOS JUVENILES
+    ========================= */
+
+    function showMovieMessage() {
+
+        alert(
+            "🎬 Recursos para el Ministerio Juvenil\n\n" +
+            "Aquí puedes agregar próximamente una biblioteca de películas cristianas, estudios bíblicos, dinámicas y actividades para jóvenes."
+        );
+
+    }
+
+
+    /* =========================
+       INICIALIZACIÓN
+    ========================= */
+
+    document.getElementById("points").textContent =
+        points;
+
+    document.getElementById("streak").textContent =
+        streak;
+
+</script>
+
+</body>
+</html>
